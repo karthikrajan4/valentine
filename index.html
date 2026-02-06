@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine</title>
+
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #f6c1cc;
+        font-family: Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ===== PAGE A ===== */
+    .card {
+        background: #ffffff;
+        width: 80vw;
+        height: 80vh;
+        max-width: 1100px;
+        max-height: 750px;
+        border-radius: 16px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+        text-align: center;
+        position: relative;
+        padding-top: 70px;
+    }
+
+    h1 {
+        font-size: clamp(24px, 3vw, 38px);
+        font-weight: bold;
+        color: #222;
+        margin-bottom: 90px;
+        line-height: 1.3;
+    }
+
+    .buttons {
+        position: relative;
+        width: 100%;
+        height: 220px;
+        overflow: hidden; /* 🔒 HARD CLAMP */
+    }
+
+    button {
+        width: 150px;
+        height: 50px;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 12px;
+        position: absolute;
+        transition: left 0.3s ease, top 0.3s ease, opacity 0.3s ease;
+    }
+
+    #yesBtn {
+        background: #e53935;
+        color: #ffffff;
+        border: 2px solid #e53935;
+        left: 35%;
+        top: 80px;
+        cursor: pointer;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    #yesBtn.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    #noBtn {
+        background: #ffffff;
+        color: #222;
+        border: 2px solid #000000;
+        left: 55%;
+        top: 80px;
+        cursor: default;
+    }
+
+    .hidden { display: none; }
+
+    /* ===== PAGE B ===== */
+    .after-page {
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .celebration {
+        font-size: clamp(30px, 4vw, 44px);
+        font-weight: bold;
+        animation: pop 1s infinite alternate;
+    }
+
+    @keyframes pop {
+        from { transform: scale(1); }
+        to { transform: scale(1.1); }
+    }
+
+    .after-page p {
+        font-size: 20px;
+        margin: 15px 0;
+    }
+
+    /* ===== FLOATING HEARTS ===== */
+    .heart {
+        position: fixed;
+        font-size: 24px;
+        animation: floatUp 6s linear infinite;
+        opacity: 0.7;
+        z-index: 1;
+    }
+
+    @keyframes floatUp {
+        from { transform: translateY(100vh); }
+        to { transform: translateY(-10vh); opacity: 0; }
+    }
+
+    /* ===== GRAFFITI ===== */
+    .graffiti {
+        position: fixed;
+        font-size: 32px;
+        animation: graffitiPop 2s ease-out;
+        z-index: 3;
+    }
+
+    @keyframes graffitiPop {
+        0% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1.3); opacity: 1; }
+        100% { transform: scale(1); opacity: 0; }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- ===== PAGE A ===== -->
+<div class="card" id="mainContent">
+    <h1>Hey Baby,<br>will you be my Valentine?</h1>
+
+    <div class="buttons" id="buttonsArea">
+        <button id="yesBtn">YES</button>
+        <button id="noBtn">NO</button>
+    </div>
+</div>
+
+<!-- ===== PAGE B ===== -->
+<div class="after-page hidden" id="successContent">
+    <div class="celebration">YAY!!!</div>
+    <p>Best decision ever 🥹</p>
+    <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" width="320">
+    <p>I love you ❤️</p>
+</div>
+
+<script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const area = document.getElementById("buttonsArea");
+
+    let yesShown = false;
+
+    function moveNoButton() {
+        const areaW = area.clientWidth;
+        const areaH = area.clientHeight;
+        const btnW = noBtn.offsetWidth;
+        const btnH = noBtn.offsetHeight;
+
+        const padding = 20;
+
+        let x, y;
+
+        do {
+            x = Math.random() * (areaW - btnW - padding * 2) + padding;
+            y = Math.random() * (areaH - btnH - padding * 2) + padding;
+        } while (
+            yesShown &&
+            Math.abs(x - yesBtn.offsetLeft) < btnW &&
+            Math.abs(y - yesBtn.offsetTop) < btnH
+        );
+
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+
+        if (!yesShown) {
+            yesBtn.classList.add("show");
+            yesShown = true;
+        }
+    }
+
+    /* Desktop */
+    noBtn.addEventListener("mouseenter", moveNoButton);
+
+    /* Mobile */
+    noBtn.addEventListener("touchstart", e => {
+        e.preventDefault();
+        moveNoButton();
+    });
+
+    noBtn.addEventListener("click", e => e.preventDefault());
+
+    yesBtn.addEventListener("click", () => {
+        mainContent.classList.add("hidden");
+        successContent.classList.remove("hidden");
+        graffitiExplosion();
+        startFloatingHearts();
+    });
+
+    function graffitiExplosion() {
+        const emojis = ["💖", "🔥", "💘", "😍", "🎉", "❤️‍🔥"];
+        for (let i = 0; i < 20; i++) {
+            const g = document.createElement("div");
+            g.className = "graffiti";
+            g.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            g.style.left = Math.random() * 100 + "vw";
+            g.style.top = Math.random() * 100 + "vh";
+            document.body.appendChild(g);
+            setTimeout(() => g.remove(), 2000);
+        }
+    }
+
+    function startFloatingHearts() {
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.className = "heart";
+            heart.innerText = "❤️";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (4 + Math.random() * 3) + "s";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 7000);
+        }, 400);
+    }
+</script>
+
+</body>
+</html>
